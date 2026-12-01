@@ -4,7 +4,6 @@ use core::{
     sync::atomic::{AtomicU8, AtomicUsize, Ordering},
 };
 
-use crossbeam::queue::ArrayQueue;
 use lazy_static::lazy_static;
 
 use super::KeyboardError;

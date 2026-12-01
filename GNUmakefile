@@ -18,6 +18,10 @@ RUST_PROFILE ?= dev
 KERNEL_BIN ?= kernel
 QEMU_WRAPPER = ./run_qemu.sh
 
+# build wrappers like sccache may cause problems.
+RUSTC_WRAPPER ?=
+
+export RUSTC_WRAPPER
 export KARCH IMAGE_NAME CARGO_TARGET_DIR CARGO_FLAGS RUST_PROFILE KERNEL_BIN QEMUFLAGS
 
 .PHONY: all
