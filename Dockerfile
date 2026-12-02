@@ -1,15 +1,14 @@
-FROM ubuntu:24.04
+FROM ubuntu:24.04 AS toolchain
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y \
     build-essential \
     curl \
+    git \
+    nasm \
     qemu-system-x86 \
     xorriso \
-
-    novnc \
-    websockify \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
@@ -20,11 +19,22 @@ RUN rustup default nightly
 RUN rustup component add rust-src llvm-tools-preview
 RUN rustup target add x86_64-unknown-none
 
+RUN git config --global --add safe.directory '*'
+
+ENV LIBGCC_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/libgcc.a
+
 WORKDIR /os
+
+FROM toolchain
+
+RUN apt-get update && apt-get install -y \
+    novnc \
+    websockify \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY . .
 
 ENV RUST_PROFILE=release
-ENV LIBGCC_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/libgcc.a
 
 RUN make all
 

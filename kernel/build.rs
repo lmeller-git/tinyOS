@@ -57,11 +57,14 @@ fn build_user_programs() {
     for program in fs::read_dir(programs_dir).unwrap().flatten() {
         let dir = program.path();
         if dir.join("build.sh").is_file() {
-            let child = Command::new("bash")
+            let Ok(child) = Command::new("bash")
                 .arg("build.sh")
                 .current_dir(&dir)
                 .output()
-                .expect("could not run build.sh");
+                .inspect_err(|e| eprintln!("build.sh failed for {} with : {e:?}", dir.display()))
+            else {
+                continue;
+            };
 
             println!(
                 "cargo:warning=stdout build.sh: {}",
